@@ -73,7 +73,7 @@ button:active { scale: .97; }
 
 /* Top --------------------------------------------------------------------- */
 
-header { grid-area: head; position: relative; display: flex; align-items: center; gap: 10px; padding: max(24px, env(safe-area-inset-top)) var(--edge) 0; min-width: 0; }
+header { grid-area: head; position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; padding: max(24px, env(safe-area-inset-top)) var(--edge) 0; min-width: 0; }
 h1 { margin: 0 14px 0 0; font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
 #pick { display: flex; align-items: center; gap: 10px; min-width: 0; background: var(--panel); }
 #pick span { overflow: hidden; text-overflow: ellipsis; }
