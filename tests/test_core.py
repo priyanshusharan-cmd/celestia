@@ -25,6 +25,32 @@ class PhysicsTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 physics.all_lagrange_points(invalid)
 
+    def test_stability_holds_for_very_small_mass_ratios(self):
+        # Sun-Earth, Sun-Mars and Sun-Neptune used to be misread because of
+        # rounding noise: L4/L5 came out unstable and L3 came out stable.
+        for name, mu in (
+            ("Sun-Earth", 3.003e-6),
+            ("Sun-Mars", 3.214e-7),
+            ("Sun-Neptune", 5.151e-5),
+            ("Sun-Jupiter", 9.537e-4),
+            ("Earth-Moon", 0.012150548),
+        ):
+            points = physics.all_lagrange_points(mu)
+            for point in ("L1", "L2", "L3"):
+                with self.subTest(system=name, point=point):
+                    verdict = physics.stability(mu, points[point])["classification"]
+                    self.assertEqual(verdict, "unstable")
+            for point in ("L4", "L5"):
+                with self.subTest(system=name, point=point):
+                    verdict = physics.stability(mu, points[point])["classification"]
+                    self.assertEqual(verdict, "stable")
+
+    def test_triangular_points_lose_stability_above_the_routh_ratio(self):
+        for mu, expected in ((0.0385, "stable"), (0.0386, "unstable")):
+            with self.subTest(mu=mu):
+                l4 = physics.all_lagrange_points(mu)["L4"]
+                self.assertEqual(physics.stability(mu, l4)["classification"], expected)
+
 
 class FrameTests(unittest.TestCase):
     def test_rotating_frame_round_trip_for_quarter_orbit(self):

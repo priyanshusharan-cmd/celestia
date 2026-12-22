@@ -119,45 +119,42 @@ def all_lagrange_points(mu: float) -> dict:
     return {"L1": (l1_x, 0.0), "L2": (l2_x, 0.0), "L3": (l3_x, 0.0), "L4": l4, "L5": l5}
 
 
+def potential_hessian(mu: float, x: float, y: float) -> tuple[float, float, float]:
+    """Exact second derivatives (Oxx, Oyy, Oxy) of the effective potential.
+
+    These are written out analytically. Finite differences with a step small
+    enough to resolve the field lose about four digits to rounding, and for
+    small mass ratios such as Sun-Earth that noise is larger than the growth
+    rates being classified.
+    """
+    x1, x2 = primary_positions(mu)
+    dx1, dx2 = x - x1, x - x2
+    r1 = np.hypot(dx1, y)
+    r2 = np.hypot(dx2, y)
+    a1, a2 = (1.0 - mu) / r1**3, mu / r2**3
+    b1, b2 = 3.0 * (1.0 - mu) / r1**5, 3.0 * mu / r2**5
+
+    Oxx = 1.0 - a1 - a2 + b1 * dx1**2 + b2 * dx2**2
+    Oyy = 1.0 - a1 - a2 + (b1 + b2) * y**2
+    Oxy = (b1 * dx1 + b2 * dx2) * y
+    return float(Oxx), float(Oyy), float(Oxy)
+
+
 def stability(mu: float, point_xy: tuple[float, float]) -> dict:
     """Classify stability of a Lagrange point via linearization.
-    Compute the second partial derivatives of effective_potential at
-    point_xy numerically using central finite differences (step=1e-6):
-    Oxx, Oyy, Oxy.
-    Build the 4x4 system matrix A for the linearized rotating-frame
-    equations of motion:
-      state = [dx, dy, dvx, dvy]
+
+    The rotating-frame equations of motion linearize to
       d/dt [dx,dy,dvx,dvy] = A @ [dx,dy,dvx,dvy]
       A = [[0,0,1,0],
            [0,0,0,1],
            [Oxx, Oxy, 0, 2],
            [Oxy, Oyy, -2, 0]]
-    Compute eigenvalues of A with numpy.linalg.eigvals.
-    Classify: if max(real part of eigenvalues) > 1e-6 -> 'unstable',
-    else -> 'stable'.
+    The point is unstable when any eigenvalue of A has a positive real part.
+
     Return {'eigenvalues': eigenvalues (as list of complex),
             'classification': 'stable' or 'unstable'}."""
     x, y = point_xy
-    h = 1e-6
-
-    O_xy_base = effective_potential(x, y, mu)
-    Oxx = (
-        effective_potential(x + h, y, mu)
-        - 2 * O_xy_base
-        + effective_potential(x - h, y, mu)
-    ) / (h**2)
-    Oyy = (
-        effective_potential(x, y + h, mu)
-        - 2 * O_xy_base
-        + effective_potential(x, y - h, mu)
-    ) / (h**2)
-
-    Oxy = (
-        effective_potential(x + h, y + h, mu)
-        - effective_potential(x + h, y - h, mu)
-        - effective_potential(x - h, y + h, mu)
-        + effective_potential(x - h, y - h, mu)
-    ) / (4 * h**2)
+    Oxx, Oyy, Oxy = potential_hessian(mu, x, y)
 
     A = np.array([[0, 0, 1, 0], [0, 0, 0, 1], [Oxx, Oxy, 0, 2], [Oxy, Oyy, -2, 0]])
 
