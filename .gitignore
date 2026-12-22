@@ -3,3 +3,7 @@ __pycache__/
 venv/
 .DS_Store
 manim_media/
+
+# Web app
+web/node_modules/
+web/dist/

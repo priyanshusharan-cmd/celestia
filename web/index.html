@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Celestia</title>
+  <meta name="description" content="Fly a probe through the gravity of the Earth and Moon, and see where it can and cannot go.">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+</head>
+<body class="loading">
+  <canvas id="sky" tabindex="0" role="img" aria-label="The Earth, the Moon and the path of a probe. Drag or use the arrow keys to look around."></canvas>
+  <div id="marks" aria-hidden="true"></div>
+  <div id="aim" aria-hidden="true" hidden>
+    <svg><path id="band"/></svg>
+    <div id="handle"><b></b></div>
+  </div>
+
+  <header>
+    <h1>Celestia</h1>
+    <button id="pick" type="button" popovertarget="runs">
+      <span></span>
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div id="runs" popover>
+      <div id="list"></div>
+      <div class="extras">
+        <button type="button" data-do="link">Copy link</button>
+        <button type="button" data-do="film">Save film</button>
+      </div>
+    </div>
+    <div class="extras">
+      <button type="button" data-do="link">Copy link</button>
+      <button type="button" data-do="film">Save film</button>
+    </div>
+    <button id="own" type="button" class="solid">Launch<span class="long"> a probe</span></button>
+  </header>
+
+  <div id="stage"></div>
+
+  <aside>
+    <div id="cameras" role="group" aria-label="Camera"></div>
+    <div id="caption">
+      <h2></h2>
+      <p></p>
+      <div id="key" hidden>
+        <div id="strip"></div>
+        <div id="ends"><span>Balance points</span><span>Close to a body</span></div>
+      </div>
+    </div>
+    <form id="launch" hidden>
+      <h2>Pull back and let go.</h2>
+      <p>Drag the handle on the map away from where you want to go, or set the push here.</p>
+      <fieldset>
+        <legend>Start from</legend>
+        <div class="row">
+          <button type="button" data-from="L1">L1</button>
+          <button type="button" data-from="L2">L2</button>
+          <button type="button" data-from="L3">L3</button>
+          <button type="button" data-from="L4">L4</button>
+          <button type="button" data-from="L5">L5</button>
+        </div>
+      </fieldset>
+      <div class="dial"><label for="push">Push</label><output id="pushValue" for="push"></output><input id="push" type="range" min="0" max="400" step="1"></div>
+      <div class="dial"><label for="toward">Direction</label><output id="towardValue" for="toward"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b></b></output><input id="toward" type="range" min="0" max="359" step="1"></div>
+      <p id="verdict" role="status"></p>
+      <div class="row">
+        <button type="submit" class="solid">Launch</button>
+        <button type="button" id="cancel">Cancel</button>
+      </div>
+    </form>
+    <p id="note">Bodies drawn 8 times larger. Earth’s spin slowed.</p>
+  </aside>
+
+  <section id="deck" aria-label="Playback">
+    <button id="play" type="button">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor"/></svg>
+    </button>
+    <div id="track">
+      <div id="reading"><b></b><span></span></div>
+      <div id="graph">
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <i id="head"></i>
+        <input id="scrub" type="range" min="0" step="0.25" aria-label="Day">
+      </div>
+      <div id="ticks" aria-hidden="true"></div>
+    </div>
+    <div id="options">
+      <label class="pace">
+        <span class="sr">Playback speed</span>
+        <select id="speed">
+          <option value="0.5">Half a day per second</option>
+          <option value="1">1 day per second</option>
+          <option value="3">3 days per second</option>
+          <option value="7">7 days per second</option>
+        </select>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </label>
+      <label class="switch"><input id="hold" type="checkbox" role="switch"><i></i>Corrections</label>
+    </div>
+  </section>
+
+  <div id="reel" hidden>
+    <i></i><span>Recording</span>
+    <button type="button" id="cut">Finish now</button>
+    <button type="button" id="scrap">Discard</button>
+  </div>
+  <div id="news" class="sr" role="status"></div>
+  <div id="trouble" role="alert" hidden></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
