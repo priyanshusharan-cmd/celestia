@@ -11,7 +11,8 @@ function random(seed: number): () => number {
 }
 
 export class Stars extends Points<BufferGeometry, ShaderMaterial> {
-  constructor(ratio: number) {
+  /** `ratio` is device pixels per CSS pixel, shared so one change reaches every dot. */
+  constructor(ratio: { value: number }) {
     const next = random(20);
     const place: number[] = [];
     const look: number[] = [];
@@ -44,11 +45,11 @@ export class Stars extends Points<BufferGeometry, ShaderMaterial> {
           varying vec3 vColor;
           void main() {
             float d = length(gl_PointCoord - 0.5) * 2.0;
-            gl_FragColor = vec4(vColor * smoothstep(1.0, 0.25, d) * uDim, 1.0);
+            gl_FragColor = vec4(vColor * (1.0 - smoothstep(0.25, 1.0, d)) * uDim, 1.0);
             #include <colorspace_fragment>
           }
         `,
-        uniforms: { uRatio: { value: ratio }, uDim: { value: 1 } },
+        uniforms: { uRatio: ratio, uDim: { value: 1 } },
         blending: AdditiveBlending,
         transparent: true,
         depthWrite: false,
@@ -60,7 +61,7 @@ export class Stars extends Points<BufferGeometry, ShaderMaterial> {
 
 /** A dot of constant size on screen that globes can still hide. */
 export class Dot extends Points<BufferGeometry, ShaderMaterial> {
-  constructor(ratio: number, color: string, hollow: boolean) {
+  constructor(ratio: { value: number }, color: string, hollow: boolean) {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new Float32BufferAttribute([0, 0, 0], 3));
     super(
@@ -75,7 +76,6 @@ export class Dot extends Points<BufferGeometry, ShaderMaterial> {
         `,
         fragmentShader: /* glsl */ `
           uniform vec3 uColor;
-          uniform float uAlpha;
           uniform float uHollow;
           uniform float uRatio;
           void main() {
@@ -85,14 +85,13 @@ export class Dot extends Points<BufferGeometry, ShaderMaterial> {
             float fill = 1.0 - smoothstep(6.4 - soft, 6.4 + soft, d);
             float hole = uHollow * (1.0 - smoothstep(4.2 - soft, 4.2 + soft, d));
             if (rim < 0.01) discard;
-            gl_FragColor = vec4(uColor * fill * (1.0 - hole), rim * uAlpha);
+            gl_FragColor = vec4(uColor * fill * (1.0 - hole), rim);
             #include <colorspace_fragment>
           }
         `,
         uniforms: {
-          uRatio: { value: ratio },
+          uRatio: ratio,
           uColor: { value: null },
-          uAlpha: { value: 1 },
           uHollow: { value: hollow ? 1 : 0 },
         },
         transparent: true,

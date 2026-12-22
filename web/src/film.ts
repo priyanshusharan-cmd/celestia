@@ -36,8 +36,14 @@ export class Film {
     this.recorder = recorder;
   }
 
+  /** Hold the recording while the tab is hidden, when nothing is being drawn. */
+  pause(on: boolean): void {
+    if (on && this.recorder?.state === 'recording') this.recorder.pause();
+    else if (!on && this.recorder?.state === 'paused') this.recorder.resume();
+  }
+
   stop(keep: boolean): void {
     this.keep = keep;
-    if (this.recorder?.state === 'recording') this.recorder.stop();
+    if (this.recorder && this.recorder.state !== 'inactive') this.recorder.stop();
   }
 }

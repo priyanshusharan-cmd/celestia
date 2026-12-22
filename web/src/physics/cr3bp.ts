@@ -196,6 +196,9 @@ export function fly(start: State, days: number, samples = 3000, tolerance = 1e-1
     h *= Math.min(4, Math.max(0.2, 0.9 * (err || 1e-8) ** -0.2));
   }
 
+  // Say 120 days, not 119.99999999999999.
+  if (outcome === 'orbiting' && count === samples) t[count - 1] = days;
+
   return {
     t: t.slice(0, count),
     xyz: xyz.slice(0, count * 3),

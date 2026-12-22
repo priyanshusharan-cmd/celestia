@@ -23,6 +23,9 @@ export class Deck {
   private state = '';
 
   constructor() {
+    // The focus ring is for the keyboard. Dragging needs no reminder of where you are.
+    this.scrub.addEventListener('keydown', () => this.graph.classList.add('keys'));
+    this.scrub.addEventListener('focus', () => this.graph.classList.add('keys'));
     this.scrub.addEventListener('input', () => this.onscrub(this.scrub.valueAsNumber, true));
     const dayAt = (event: PointerEvent) => {
       const box = this.graph.getBoundingClientRect();
@@ -33,6 +36,7 @@ export class Deck {
       event.preventDefault();
       this.graph.setPointerCapture(event.pointerId);
       this.scrub.focus({ preventScroll: true });
+      this.graph.classList.remove('keys');
       this.onscrub(dayAt(event), false);
     });
     this.graph.addEventListener('pointermove', (event) => {
@@ -43,7 +47,8 @@ export class Deck {
 
   open(mission: Mission, accent: string): void {
     this.mission = mission;
-    this.scrub.max = String(mission.days);
+    // Rounded up to a whole step, or the End key would stop just short of the end.
+    this.scrub.max = String(Math.ceil(mission.days * 4) / 4);
     const { values, log } = mission.measure;
     const top = values.reduce((a, b) => Math.max(a, b), 1);
     const height = (v: number) => (log ? Math.log10(Math.max(v, 10) / 10) / Math.log10(top / 10) : v / top);
@@ -64,12 +69,14 @@ export class Deck {
         return tick;
       }),
     );
+    get<HTMLElement>('#scale').hidden = !log;
   }
 
   update(day: number, held: boolean): void {
     const { mission } = this;
-    this.head.style.left = `${(day / mission.days) * 100}%`;
-    const text = `Day ${Math.floor(day)}`;
+    this.graph.classList.toggle('held', held);
+    this.head.style.transform = `translateX(${((day / mission.days) * 100).toFixed(3)}%)`;
+    const text = `Day ${Math.floor(day + 1e-6)}`;
     const value = held
       ? 'On the plan'
       : `${km(valueAt(mission.run, mission.measure.values, day))} ${mission.measure.unit}`;

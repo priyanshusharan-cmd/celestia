@@ -73,7 +73,11 @@ def smooth(a, b, x):
 
 def save(name, rgb, quality=88):
     data = np.clip(rgb * 255 + 0.5, 0, 255).astype(np.uint8)
-    Image.fromarray(data).save(OUT / name, quality=quality, method=6)
+    full = Image.fromarray(data)
+    full.save(OUT / name, quality=quality, method=6)
+    # A light copy that shows first. Large screens then swap in the full one.
+    small = full.resize((W // 2, H // 2), Image.LANCZOS)
+    small.save(OUT / "small" / name, quality=quality - 14, method=6)
 
 
 def land_mask():
@@ -194,7 +198,7 @@ SEAS = [
     (-93, -19, 5, 0.6), (148, 27, 5, 0.75), (164, -34, 5, 0.6), (129, -20, 3.2, 0.75), (-170, -52, 22, 0.32),
 ]
 RAYED = [(-11, -43, 1.5, 34, 1.0), (-20, 10, 1.6, 15, 0.75), (-38, 8, 0.8, 9, 0.6), (-47, 24, 0.9, 7, 0.8),
-         (61, -9, 1.6, 9, 0.4), (103, 36, 0.8, 26, 0.8), (-104, 5, 1.0, 14, 0.7), (-65, 61, 0.7, 12, 0.5)]
+         (61, -9, 1.6, 9, 0.4), (103, 36, 0.8, 26, 0.8), (-113.5, 18.4, 1.05, 14, 0.7), (-10, 73.5, 0.8, 12, 0.5)]
 
 
 def moon():
@@ -261,9 +265,9 @@ def moon():
 
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "small").mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(3) as pool:
         for job in [pool.submit(f) for f in (earth_surface, earth_clouds, moon)]:
             job.result()
-    for f in sorted(OUT.iterdir()):
-        print(f.name, f.stat().st_size // 1024, "KB")
+    for f in sorted(OUT.rglob("*.webp")):
+        print(f.relative_to(OUT), f.stat().st_size // 1024, "KB")

@@ -11,6 +11,7 @@ const vertex = /* glsl */ `
   attribute vec4 aAfter;
   uniform float uStars;
   uniform float uNow;
+  uniform float uAhead;
   uniform float uOmega;
   uniform float uWidth;
   uniform float uDepth;
@@ -53,8 +54,9 @@ const vertex = /* glsl */ `
     vec2 normal = vec2(-tangent.y, tangent.x);
     float stretch = 1.0 / max(dot(normal, vec2(-along.y, along.x)), 0.5);
 
-    float nearness = clamp(uDepth / here.w, 0.62, 1.7);
-    vHalf = uWidth * 0.5 * nearness;
+    float nearness = clamp(uDepth / here.w, 0.62, 1.2);
+    // The part still to come is drawn finer than the part already flown.
+    vHalf = uWidth * 0.5 * nearness * (vDay > uNow && uAhead < 0.6 ? 0.62 : 1.0);
     float reach = vHalf + 2.5;
     vSide = position.y * reach;
     here.xy += normal * position.y * reach * stretch / half_ * here.w;
@@ -69,6 +71,7 @@ const fragment = /* glsl */ `
   uniform float uTrail;
   uniform float uAlpha;
   uniform float uCasing;
+  uniform float uEnd;
   varying float vDay;
   varying float vSide;
   varying float vHalf;
@@ -77,7 +80,8 @@ const fragment = /* glsl */ `
     float core = 1.0 - smoothstep(vHalf - 0.5, vHalf + 0.6, d);
     float casing = (1.0 - smoothstep(vHalf + 1.0, vHalf + 2.4, d)) * uCasing;
     float age = uNow - vDay;
-    float strength = age >= 0.0 ? mix(uTrail, 1.0, exp(-age * 0.10)) : uAhead;
+    float fade = uAhead < 0.6 ? 1.0 - smoothstep(uEnd * 0.86, uEnd, vDay) : 1.0;
+    float strength = age >= 0.0 ? mix(uTrail, 1.0, exp(-age * 0.10)) : uAhead * fade;
     float alpha = max(core * strength, casing * 0.6 * step(0.0, age)) * uAlpha;
     if (alpha < 0.004) discard;
     gl_FragColor = vec4(uColor * (core * strength / max(core * strength, casing * 0.6 + 1e-4)), alpha);
@@ -124,6 +128,7 @@ export class Path extends Mesh<InstancedBufferGeometry, ShaderMaterial> {
           uCasing: { value: 0 },
           uDepth: { value: 1 },
           uNow: { value: 0 },
+          uEnd: { value: 1 },
           uStars: { value: 0 },
           uOmega: { value: OMEGA },
           uView: { value: view },
@@ -150,6 +155,7 @@ export class Path extends Mesh<InstancedBufferGeometry, ShaderMaterial> {
       data[i * 4 + 3] = t[j];
     }
     this.buffer.needsUpdate = true;
+    this.material.uniforms.uEnd.value = t[n - 1];
     this.segments = n - 1;
     this.geometry.instanceCount = this.segments;
     return this;

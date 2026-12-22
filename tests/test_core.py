@@ -29,7 +29,7 @@ class PhysicsTests(unittest.TestCase):
         # Sun-Earth, Sun-Mars and Sun-Neptune used to be misread because of
         # rounding noise: L4/L5 came out unstable and L3 came out stable.
         for name, mu in (
-            ("Sun-Earth", 3.003e-6),
+            ("Sun-Earth", 3.0035e-6),
             ("Sun-Mars", 3.214e-7),
             ("Sun-Neptune", 5.151e-5),
             ("Sun-Jupiter", 9.537e-4),

@@ -27,6 +27,7 @@ const earthFragment = /* glsl */ `
   uniform sampler2D uSurface;
   uniform sampler2D uClouds;
   uniform vec3 uSun;
+  uniform float uShown;
   uniform float uDrift;
   varying vec2 vUv;
   varying vec3 vLocal;
@@ -53,12 +54,12 @@ const earthFragment = /* glsl */ `
     float air = pow(1.0 - facing, 3.2);
     float lit = smoothstep(-0.22, 0.42, light);
     colour = mix(colour, vec3(0.20, 0.44, 0.92) * (0.25 + 0.85 * lit), air * 0.72 * lit);
-    float dusk = smoothstep(-0.07, 0.03, light) * smoothstep(0.17, 0.04, light);
-    colour += vec3(0.20, 0.080, 0.030) * dusk * 0.09;
+    float dusk = smoothstep(-0.10, 0.04, light) * (1.0 - smoothstep(0.05, 0.30, light));
+    colour += vec3(0.20, 0.12, 0.07) * dusk * 0.035;
     // Moonlight, just enough to feel the globe on its night side.
     colour += mix(ground, vec3(0.6), cloud * 0.8) * vec3(0.010, 0.014, 0.026);
 
-    gl_FragColor = vec4(colour, 1.0);
+    gl_FragColor = vec4(colour * uShown, 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -67,6 +68,7 @@ const airFragment = /* glsl */ `
   uniform vec3 uSun;
   uniform vec3 uCentre;
   uniform float uRadius;
+  uniform float uShown;
   varying vec3 vWorld;
   void main() {
     // How close this line of sight passes to the centre, in planet radii.
@@ -76,7 +78,7 @@ const airFragment = /* glsl */ `
     float miss = length(nearest) / uRadius;
     float glow = exp(-max(miss - 1.0, 0.0) * 46.0) * smoothstep(0.985, 1.004, miss);
     float lit = smoothstep(-0.30, 0.55, dot(normalize(nearest), uSun));
-    gl_FragColor = vec4(vec3(0.16, 0.38, 0.95) * glow * lit * 0.78, 1.0);
+    gl_FragColor = vec4(vec3(0.16, 0.38, 0.95) * glow * lit * 0.78 * uShown, 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -86,6 +88,7 @@ const moonFragment = /* glsl */ `
   uniform sampler2D uSurface;
   uniform sampler2D uRelief;
   uniform vec3 uSun;
+  uniform float uShown;
   varying vec2 vUv;
   varying vec3 vLocal;
   varying vec3 vWorld;
@@ -109,7 +112,7 @@ const moonFragment = /* glsl */ `
     vec3 colour = tone * shade * 1.42;
     // Earthlight on the side that faces home.
     colour += tone * vec3(0.0042, 0.0056, 0.0086) * (0.35 + max(-smooth_.x, 0.0));
-    gl_FragColor = vec4(colour, 1.0);
+    gl_FragColor = vec4(colour * uShown, 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -126,13 +129,16 @@ export class Bodies {
   readonly moon: Mesh<SphereGeometry, ShaderMaterial>;
   readonly air: Mesh<SphereGeometry, ShaderMaterial>;
   readonly sun = new Vector3(0, -1, 0);
+  /** 0 to 1 as the globes fade in, once their pictures arrive. */
+  readonly shown = { value: 0 };
   readonly ready: Promise<void>;
+  private readonly load: (path: string, colour: boolean) => Promise<Texture>;
 
-  constructor(renderer: WebGLRenderer) {
+  constructor(private readonly renderer: WebGLRenderer) {
     const loader = new TextureLoader();
     const sharp = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const load = async (name: string, colour: boolean): Promise<Texture> => {
-      const texture = await loader.loadAsync(`${import.meta.env.BASE_URL}textures/${name}.webp`);
+    this.load = async (path, colour) => {
+      const texture = await loader.loadAsync(`${import.meta.env.BASE_URL}textures/${path}.webp`);
       if (colour) texture.colorSpace = SRGBColorSpace;
       texture.wrapS = RepeatWrapping;
       texture.anisotropy = sharp;
@@ -144,7 +150,7 @@ export class Bodies {
       new ShaderMaterial({
         vertexShader: vertex,
         fragmentShader: earthFragment,
-        uniforms: { uSurface: { value: null }, uClouds: { value: null }, uSun: { value: this.sun }, uDrift: { value: 0 } },
+        uniforms: { uSurface: { value: null }, uClouds: { value: null }, uSun: { value: this.sun }, uShown: this.shown, uDrift: { value: 0 } },
       }),
     );
     this.earth.position.x = EARTH_X;
@@ -154,7 +160,7 @@ export class Bodies {
       new ShaderMaterial({
         vertexShader: vertex,
         fragmentShader: airFragment,
-        uniforms: { uSun: { value: this.sun }, uCentre: { value: this.earth.position }, uRadius: { value: EARTH_DRAWN } },
+        uniforms: { uSun: { value: this.sun }, uShown: this.shown, uCentre: { value: this.earth.position }, uRadius: { value: EARTH_DRAWN } },
         blending: AdditiveBlending,
         transparent: true,
         depthWrite: false,
@@ -167,7 +173,7 @@ export class Bodies {
       new ShaderMaterial({
         vertexShader: vertex,
         fragmentShader: moonFragment,
-        uniforms: { uSurface: { value: null }, uRelief: { value: null }, uSun: { value: this.sun } },
+        uniforms: { uSurface: { value: null }, uRelief: { value: null }, uSun: { value: this.sun }, uShown: this.shown },
       }),
     );
     this.moon.position.x = MOON_X;
@@ -177,14 +183,33 @@ export class Bodies {
     this.earth.renderOrder = this.moon.renderOrder = 2;
     this.air.renderOrder = 3;
 
-    this.ready = Promise.all([
-      load('earth', true), load('clouds', false), load('moon', true), load('moon-normal', false),
-    ]).then(([surface, clouds, moon, relief]) => {
-      this.earth.material.uniforms.uSurface.value = surface;
-      this.earth.material.uniforms.uClouds.value = clouds;
-      this.moon.material.uniforms.uSurface.value = moon;
-      this.moon.material.uniforms.uRelief.value = relief;
-    });
+    this.ready = Promise.all(this.slots().map(async ({ name, colour, uniform }) => {
+      uniform.value = await this.load(`small/${name}`, colour);
+    })).then(() => {});
+  }
+
+  /** Swap in the full-size pictures one at a time, so that playback never stutters. */
+  async sharpen(): Promise<void> {
+    for (const { name, colour, uniform } of this.slots()) {
+      const texture = await this.load(name, colour);
+      await (texture.image as HTMLImageElement).decode();
+      this.renderer.initTexture(texture);
+      const small = uniform.value as Texture | null;
+      uniform.value = texture;
+      small?.dispose();
+      await new Promise((next) => setTimeout(next, 120));
+    }
+  }
+
+  private slots(): { name: string; colour: boolean; uniform: { value: unknown } }[] {
+    const earth = this.earth.material.uniforms;
+    const moon = this.moon.material.uniforms;
+    return [
+      { name: 'earth', colour: true, uniform: earth.uSurface },
+      { name: 'clouds', colour: false, uniform: earth.uClouds },
+      { name: 'moon', colour: true, uniform: moon.uSurface },
+      { name: 'moon-normal', colour: false, uniform: moon.uRelief },
+    ];
   }
 
   /** Place the sunlight, in the turning frame, for a given day. */
@@ -193,7 +218,8 @@ export class Bodies {
     // synodic month. The offset puts half-lit globes at day 19 of the opening run.
     const perDay = (2 * Math.PI) / 365.25 - omega;
     const angle = -1.69 + perDay * (day - 19);
-    this.sun.set(Math.cos(angle), Math.sin(angle), 0.16).normalize();
+    // The Moon's orbit tilts 5 degrees to the ecliptic, the most the Sun can stand above it.
+    this.sun.set(Math.cos(angle), Math.sin(angle), 0.09).normalize();
     // A true day per day would blur at normal playback speed, so the spin is
     // slowed. The note on screen says so.
     this.earth.rotation.z = -4.0 + day * 0.25;

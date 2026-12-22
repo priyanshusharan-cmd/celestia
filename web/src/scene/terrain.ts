@@ -6,8 +6,8 @@ const at = (name: keyof typeof POINTS) => field(...POINTS[name]);
 /** Energy steps, lowest first, and the colour of the ground between them. */
 export const LEVELS = [2.9925, at('L3'), 3.05, 3.1, at('L2'), at('L1'), 3.42, 4, 5.4, 9];
 export const GROUND = [
-  '#23496b', '#2f5b70', '#4a4470', '#6d3f68', '#8a4456',
-  '#2f7a5e', '#a08236', '#a5652a', '#97451f', '#7a2b1a', '#521712',
+  '#4a7197', '#3f6286', '#345271', '#2a425b', '#223446',
+  '#2f3f45', '#33302e', '#453528', '#5c4027', '#774d28', '#93602f',
 ];
 
 const fragment = /* glsl */ `
@@ -25,8 +25,7 @@ const fragment = /* glsl */ `
     vec2 p = vPlace;
     float away = length(p - uCentre) / uRadius;
     // The map spreads out from its centre as it appears, and melts into the dark at its rim.
-    float mask = smoothstep(1.0, 0.58, away) * smoothstep(uShow * 1.35, uShow * 1.35 - 0.35, away);
-    if (mask < 0.003) discard;
+    float mask = (1.0 - smoothstep(0.58, 1.0, away)) * (1.0 - smoothstep(uShow * 1.35 - 0.35, uShow * 1.35, away));
 
     vec2 a = p - vec2(-uMu, 0.0);
     vec2 b = p - vec2(1.0 - uMu, 0.0);
@@ -34,6 +33,9 @@ const fragment = /* glsl */ `
     float c = 2.0 * ((1.0 - uMu) / r1 + uMu / r2) + dot(p, p);
     vec2 slope = 2.0 * (p - (1.0 - uMu) * a / (r1 * r1 * r1) - uMu * b / (r2 * r2 * r2));
     float w = max(fwidth(c), 1e-6);
+    float across = (p.x + p.y) * uHatch;
+    float soft = fwidth(across) * 2.0;
+    if (mask < 0.003) discard;
 
     vec3 ground = uGround[0];
     float line = 0.0;
@@ -47,14 +49,13 @@ const fragment = /* glsl */ `
     vec3 n = normalize(vec3(slope * squash * 0.34, 1.0));
     float light = dot(n, normalize(vec3(-0.55, 0.55, 0.63))) / 0.63;
     ground *= clamp(0.38 + 0.62 * light, 0.56, 1.45);
-    ground += line * vec3(0.045);
+    ground += line * vec3(0.05);
 
     if (uEnergy > 0.0) {
-      float shut = smoothstep(uEnergy + w, uEnergy - w, c);
-      float stripe = abs(fract((p.x + p.y) * uHatch) - 0.5) * 2.0;
-      float soft = fwidth((p.x + p.y) * uHatch) * 2.0;
+      float shut = 1.0 - smoothstep(uEnergy - w, uEnergy + w, c);
+      float stripe = abs(fract(across) - 0.5) * 2.0;
       float hatch = 1.0 - smoothstep(0.20 - soft, 0.20 + soft, stripe);
-      ground = mix(ground, ground * 0.40 + vec3(0.17) * hatch, shut);
+      ground = mix(ground, ground * 0.42 + vec3(0.11, 0.12, 0.13) * hatch, shut);
       float wall = 1.0 - smoothstep(0.9, 2.1, abs(c - uEnergy) / w);
       ground = mix(ground, vec3(0.88), wall * 0.92);
     }

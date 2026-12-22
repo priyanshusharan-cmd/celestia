@@ -307,11 +307,26 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
+**The 3D version** (Node 22.12 or newer)
+
+A new front end lives in [`web/`](./web). It runs the orbits in the browser, so it needs no Python server.
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+`npm run build` writes a static site to `web/dist`, which any static host can serve.
+
 **Tests**
 
 ```bash
 python -m unittest discover tests
+cd web && npm test
 ```
+
+The browser engine is checked against REBOUND runs stored in `web/test/fixtures`. To rebuild those, or the Earth and Moon surfaces, run `python web/tools/make_orbits.py` or, inside `web/`, `python tools/make_textures.py` (needs Pillow).
 
 <details>
 <summary><b>📁 Repository layout</b></summary>
@@ -327,6 +342,7 @@ celestia/
 ├── run_app.py          Desktop entry point
 ├── build.py            PyInstaller build script
 ├── tests/              Physics, frame and simulation tests
+├── web/                Live 3D front end (Vite, TypeScript, three.js)
 ├── Dockerfile          Production image (Render)
 ├── .github/workflows/  Container check and desktop release builds
 └── assets/readme/      Animated README artwork

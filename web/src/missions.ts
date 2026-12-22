@@ -74,7 +74,7 @@ export function valueAt(run: Run, values: Float64Array, day: number): number {
 
 /** Wide enough to hold a probe on its way out of the system. */
 const FAR: Pose = {
-  target: new Vector3(), azimuth: -46, elevation: 40, distance: 8.2, halfWidth: 2.7, halfHeight: 1.75, stars: 0,
+  target: new Vector3(), azimuth: -46, elevation: 58, distance: 8.6, halfWidth: 2.95, halfHeight: 2.3, stars: 0,
 };
 
 function fromEarth(run: Run): Mission['measure'] {
@@ -195,7 +195,7 @@ function behindTheMoon(): Mission {
     run,
     plan: { lap, lapDays: relay.lapDays },
     energy: jacobi(start),
-    measure: { unit: 'km from the plan, log scale', log: true, values },
+    measure: { unit: 'km from the plan', log: true, values },
     marks: [0, 1, 2].map((n) => ({ day: n * relay.lapDays, label: `Lap ${n + 1}` })),
     points: ['L2'],
     behind(day, held) {
@@ -215,10 +215,10 @@ function behindTheMoon(): Mission {
       }
       const off = valueAt(run, values, day);
       return {
-        title: `Ten kilometres off\nat the start.\n${km(off)}${off < 1e6 ? ' off' : ''} by day ${Math.floor(day)}.`,
+        title: `Ten kilometres off\nat the start.\n${km(off)} km by day ${Math.floor(day)}.`,
         body: map
-          ? 'The hatched ground is closed to this probe. The gaps on either side of the Moon are its only ways out.'
-          : 'The white loop is the plan. The blue path is the same probe with no corrections.',
+          ? 'The hatched ground is closed to this probe. The gaps on either side of the Moon are the only ways in or out.'
+          : 'The white path is the plan. The blue path is the same probe with no corrections.',
       };
     },
   };
@@ -245,7 +245,7 @@ function star(): Mission {
     caption: (_day, { map }) => ({
       title: 'Every point of the star touches a wall.',
       body: map
-        ? 'The hatched ground needs more energy than this probe has. It climbs to the edge, stops, and falls back toward Earth.'
+        ? 'The hatched ground needs more energy than this probe has. It climbs to the edge, almost stops, and falls back toward Earth.'
         : 'You can’t see the wall from here. Switch to the view from above to find what keeps turning the probe back.',
     }),
   };
@@ -273,7 +273,7 @@ function wander(): Mission {
       title: 'A gentle push, and it stays for months.',
       body: map
         ? 'L4 sits on the highest ground, so nothing is closed to this probe. The turning of the whole system is what keeps bending it back.'
-        : 'L4 travels 60 degrees ahead of the Moon. Nudge a probe there and it wanders in slow loops instead of falling away.',
+        : 'L4 travels 60 degrees ahead of the Moon. Nudge a probe there and it wanders in wide loops instead of falling away.',
     }),
   };
 }
@@ -297,31 +297,34 @@ function leave(): Mission {
     reach: circle(1.12, run),
     facing: 'moon',
     caption: (_day, { map }) => ({
-      title: 'One push, and it never comes back.',
+      title: 'One push, and it slips past the Moon.',
       body: map
-        ? 'It has just enough energy to slip through the gap at L2. Once it is outside, the wall stands between it and home.'
-        : `180 m/s from L1 swings it past the Moon, out through the gap at L2 and into deep space by day ${Math.floor(run.endDay)}.`,
+        ? 'It has enough energy to fit through the gap at L2. Once it is outside, that gap is its only way home.'
+        : `180 m/s from L1 swings it past the Moon, out through the gap at L2 and more than a million kilometres from Earth by day ${Math.floor(run.endDay)}.`,
     }),
   };
 }
 
 export const OWN_DAYS = 120;
 export const TOP_SPEED = 400;
+/** Slower than this, what happens next says more about rounding than about the push. */
+export const MIN_SPEED = 3;
 
 /** What will happen to a launch, in one line. */
 export function verdict({ speed }: Launch, run: Run): string {
-  if (speed < 1) return 'Balanced on the point. Give it a push.';
-  const day = Math.max(1, Math.round(run.endDay));
+  if (speed < MIN_SPEED) return 'Give it a push.';
+  const day = Math.max(1, Math.floor(run.endDay));
   if (run.outcome === 'earth') return `Falls to Earth on day ${day}.`;
   if (run.outcome === 'moon') return `Hits the Moon on day ${day}.`;
-  if (run.outcome === 'escaped') return `Leaves for deep space by day ${day}.`;
+  // A probe this far out is usually still bound, so do not promise that it is gone for good.
+  if (run.outcome === 'escaped') return `Passes a million kilometres from Earth by day ${day}.`;
   return `Still flying after ${OWN_DAYS} days.`;
 }
 
-/** Keep a launch inside what the controls allow. */
+/** Keep a launch inside what the controls allow, whatever a link or a slider says. */
 export function tidy(launch: Launch): Launch {
-  const speed = Math.round(Math.min(TOP_SPEED, Math.max(0, launch.speed || 0)));
-  const toward = ((Math.round(launch.toward || 0) % 360) + 360) % 360;
+  const speed = Number.isFinite(launch.speed) ? Math.round(Math.min(TOP_SPEED, Math.max(0, launch.speed))) : 0;
+  const toward = Number.isFinite(launch.toward) ? ((Math.round(launch.toward) % 360) + 360) % 360 : 0;
   return { from: ALL.includes(launch.from) ? launch.from : 'L4', speed, toward };
 }
 
@@ -349,7 +352,7 @@ export function own(launch: Launch): Mission {
     caption(day, { map }) {
       const over = day >= run.endDay - 1e-6;
       const flown = `${launch.speed} m/s from ${launch.from}.`;
-      const shut = run.t.length > 1 && jacobi(start) > LOWEST;
+      const shut = jacobi(start) > LOWEST;
       return {
         title: over ? verdict(launch, run) : flown,
         body: over
@@ -357,8 +360,12 @@ export function own(launch: Launch): Mission {
           : map && shut
             ? 'The hatched ground needs more energy than you gave it. Push harder and the gaps open wider.'
             : map
-              ? 'You gave it enough energy to go anywhere, so nothing on the map is closed.'
-              : 'Your probe, flying the path you drew.',
+              ? launch.from === 'L4' || launch.from === 'L5'
+                ? `${launch.from} sits on the highest ground, so nothing on the map is closed to this probe.`
+                : 'You gave it enough energy to go anywhere, so nothing on the map is closed.'
+              : shut
+                ? 'Look from above to see which ground is closed to it.'
+                : 'It has the energy to go anywhere. Only its path decides what happens next.',
       };
     },
   };
@@ -373,8 +380,8 @@ const built = new Map<string, Mission>();
 export const MISSIONS = [
   { id: 'relay', name: 'Relay behind the Moon', summary: 'A loop that can always see the far side' },
   { id: 'star', name: 'Star around Earth', summary: 'Pushed off L1 at 170 m/s' },
-  { id: 'wander', name: 'Wandering near L4', summary: 'Pushed off L4 at 50 m/s' },
-  { id: 'leave', name: 'Out past the Moon', summary: 'One push that never comes back' },
+  { id: 'wander', name: 'Wandering around L4', summary: 'Pushed off L4 at 50 m/s' },
+  { id: 'leave', name: 'Out past the Moon', summary: 'Through the gap at L2' },
 ];
 
 export function mission(id: string): Mission {

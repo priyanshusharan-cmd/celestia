@@ -45,7 +45,6 @@ const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x
 export class Rig {
   readonly camera = new PerspectiveCamera(40, 1, 0.002, 120);
   /** Where the camera is right now, after blending. */
-  readonly target = new Vector3();
   stars = 0;
   elevation = 0;
   distance = 1;
@@ -156,7 +155,6 @@ export class Rig {
       };
     }
     this.now = at;
-    this.target.copy(at.target);
     this.stars = at.stars;
     this.elevation = at.elevation;
     this.distance = at.distance;
@@ -173,7 +171,8 @@ export class Rig {
     const { camera } = this;
     camera.position.copy(at.target).addScaledVector(this.back, at.distance);
     camera.quaternion.setFromRotationMatrix(this.basis.makeBasis(this.right, this.up, this.back));
-    camera.near = clamp(at.distance * 0.012, 0.0015, 0.05);
+    // Close enough that a probe right in front of the camera is never cut away.
+    camera.near = clamp(at.distance * 0.012, 0.0015, 0.01);
     camera.fov = (2 * Math.atan(height / 2 / at.focal) * 180) / Math.PI;
     camera.aspect = width / height;
     // Centre the view on the free part of the screen, not under the controls.
@@ -196,7 +195,7 @@ export class Rig {
 }
 
 /** Widen a view just enough that a place sits comfortably inside it. */
-export function hold(pose: Pose, place: Vector3): Pose {
+export function contain(pose: Pose, place: Vector3): Pose {
   const az = (pose.azimuth * Math.PI) / 180;
   const el = (pose.elevation * Math.PI) / 180;
   const x = place.x - pose.target.x;
