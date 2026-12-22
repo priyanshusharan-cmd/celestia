@@ -58,8 +58,12 @@ export function control(canvas: HTMLCanvasElement, rig: Rig, commands: Commands)
   addEventListener('keydown', (event) => {
     const focus = document.activeElement;
     const elsewhere = focus && focus !== document.body && focus !== canvas;
-    if (elsewhere || event.metaKey || event.ctrlKey || event.altKey || !commands.free()) return;
-    if (event.key === ' ') commands.toggle();
+    // Space has no job of its own on the timeline, so there it still plays and pauses.
+    const space = event.key === ' ' && (!elsewhere || focus?.id === 'scrub');
+    if ((elsewhere && !space) || event.metaKey || event.ctrlKey || event.altKey || !commands.free()) return;
+    if (space) {
+      if (!event.repeat) commands.toggle();
+    }
     else if (TURNS[event.key]) rig.look(...TURNS[event.key]);
     else if (event.key === '+' || event.key === '=') rig.magnify(1.2);
     else if (event.key === '-') rig.magnify(1 / 1.2);

@@ -44,6 +44,7 @@ button {
   transition: background-color .16s, color .16s, scale .16s var(--out);
 }
 button:active { scale: .97; }
+button:disabled { opacity: .4; cursor: default; scale: none; }
 .solid, [aria-pressed=true] { background: #fff; color: #000; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 
@@ -134,7 +135,7 @@ legend, .dial { font-size: 15px; font-weight: 600; }
 fieldset .row button { flex: 1; padding: 0; background: var(--panel); }
 fieldset .row [aria-pressed=true] { background: #fff; color: #000; }
 .dial { display: grid; grid-template-columns: 1fr auto; }
-.dial output { display: flex; align-items: center; gap: 9px; font-variant-numeric: tabular-nums; }
+.dial > span { display: flex; align-items: center; gap: 9px; font-variant-numeric: tabular-nums; }
 .dial b { min-width: 2.6em; text-align: right; font-weight: 600; }
 .dial input { grid-column: 1 / -1; }
 .dial input { appearance: none; width: 100%; height: 34px; margin: 0; background: linear-gradient(90deg, #fff var(--fill), #40403e var(--fill)) center / 100% 3px no-repeat; cursor: pointer; }
@@ -182,9 +183,11 @@ aside #verdict { font-size: 19px; line-height: 1.35; font-weight: 600; color: va
 .switch :checked + i::after { translate: 16px 0; background: #000; }
 .switch :focus-visible + i { outline: 2px solid var(--blue); outline-offset: 3px; }
 
+.broken header > :not(h1), .broken aside, .broken #deck { display: none; }
 .aiming #deck, .aiming #marks .body, .aiming header > .extras, .aiming #own { display: none; }
 .filming header, .filming aside, .filming #deck, .filming #marks { display: none; }
 .filming { grid-template: "stage" 1fr / 1fr; }
+#reel:focus { outline: none; }
 #reel { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 20px; border-radius: 15px; background: #121211; border: 1px solid var(--line); font-size: 15px; font-weight: 600; white-space: nowrap; }
 #reel i { width: 10px; height: 10px; border-radius: 50%; background: #ff5a4d; margin-right: 6px; }
 #reel span { margin-right: 12px; }
@@ -212,6 +215,17 @@ aside #verdict { font-size: 19px; line-height: 1.35; font-weight: 600; color: va
 }
 @media (min-width: 900px) and (max-height: 820px) {
   #caption:has(#key:not([hidden])) + #launch + #note { display: none; }
+}
+
+@media (min-width: 900px) and (max-height: 600px) {
+  aside { padding-top: 0; overflow-y: auto; background: #000; }
+  aside::before { display: none; }
+  aside #note, #launch p:not(#verdict) { display: none; }
+  h2 { margin-bottom: 8px; font-size: 24px; }
+  #cameras { grid-template-columns: repeat(2, max-content); margin-left: 0; }
+  #caption { margin-top: 12px; }
+  #launch { gap: 8px; }
+  #deck { padding-block: 10px; }
 }
 
 /* Phones and narrow windows ------------------------------------------------ */
@@ -279,7 +293,7 @@ aside #verdict { font-size: 19px; line-height: 1.35; font-weight: 600; color: va
 }
 
 /* Phones on their side */
-@media (max-width: 960px) and (max-height: 480px) {
+@media (min-width: 560px) and (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
   body { grid-template: "head head" auto "stage side" minmax(0, 1fr) "deck deck" auto / minmax(0, 1fr) calc(284px + max(16px, env(safe-area-inset-right))); }
   header { padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
   aside { align-content: start; padding: 8px max(16px, env(safe-area-inset-right)) 0 0; overflow-y: auto; }

@@ -24,6 +24,7 @@ export class Launcher {
   private readonly handle = get<HTMLElement>('#handle');
   private readonly band = get<SVGPathElement>('#band');
   private readonly place = new Vector3();
+  private telling = 0;
   private pulling = false;
   private moved = false;
   private grabbed = { x: 0, y: 0 };
@@ -147,6 +148,10 @@ export class Launcher {
     this.speed.setAttribute('aria-valuetext', `${speed} metres per second`);
     this.toward.setAttribute('aria-valuetext', `${toward} degrees`);
     get<HTMLButtonElement>('#launch [type=submit]').disabled = speed < MIN_SPEED;
-    get('#verdict').textContent = verdict(this.launch, this.preview);
+    const text = verdict(this.launch, this.preview);
+    get('#verdict').textContent = text;
+    // Read it out once the hand has stopped, not on every step along the way.
+    clearTimeout(this.telling);
+    if (!this.panel.hidden) this.telling = window.setTimeout(() => (get('#news').textContent = text), 500);
   }
 }

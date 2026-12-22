@@ -66,9 +66,9 @@
           <button type="button" data-from="L5">L5</button>
         </div>
       </fieldset>
-      <div class="dial"><label for="push">Push</label><output id="pushValue" for="push"></output><input id="push" type="range" min="0" max="400" step="1"></div>
-      <div class="dial"><label for="toward">Direction</label><output id="towardValue" for="toward"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b></b></output><input id="toward" type="range" min="0" max="359" step="1"></div>
-      <p id="verdict" role="status"></p>
+      <div class="dial"><label for="push">Push</label><span id="pushValue"></span><input id="push" type="range" min="0" max="400" step="1"></div>
+      <div class="dial"><label for="toward">Direction</label><span id="towardValue"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b></b></span><input id="toward" type="range" min="0" max="359" step="1"></div>
+      <p id="verdict"></p>
       <div class="row">
         <button type="submit" class="solid">Launch</button>
         <button type="button" id="cancel">Cancel</button>
@@ -106,7 +106,7 @@
     </div>
   </section>
 
-  <div id="reel" hidden>
+  <div id="reel" role="group" aria-label="Recording" tabindex="-1" hidden>
     <i></i><span>Recording</span>
     <button type="button" id="cut">Finish now</button>
     <button type="button" id="scrap">Discard</button>

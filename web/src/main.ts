@@ -65,7 +65,7 @@ function begin(): void {
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   } catch {
-    document.body.classList.remove('loading');
+    document.body.classList.replace('loading', 'broken');
     trouble('This browser can’t show 3D graphics. Turn on hardware acceleration, or open Celestia in a recent version of Chrome, Edge, Firefox or Safari.');
     return;
   }
@@ -207,7 +207,7 @@ function begin(): void {
     if (on && over()) day = 0;
     playing = on;
     stale = true;
-    if (!on) remember();
+    remember();
   }
 
   function look(next: Camera): void {
@@ -386,7 +386,9 @@ function begin(): void {
     resize();
     filming.sized = true;
     news.textContent = 'Recording the run from the start.';
-    get<HTMLElement>('#cut').focus();
+    // There is nothing to save until the recording starts, a moment from now.
+    get<HTMLButtonElement>('#cut').disabled = true;
+    reel.focus({ preventScroll: true });
   }
 
   function wrap(keep: boolean): void {
@@ -420,6 +422,7 @@ function begin(): void {
       if (f.wait > 0) return;
       try {
         film.start(canvas, saved);
+        get<HTMLButtonElement>('#cut').disabled = false;
       } catch {
         wrap(false);
         trouble('This browser couldn’t record the film. Try a recent version of Chrome, Edge or Safari.');
@@ -563,12 +566,20 @@ function begin(): void {
 
   // ---- Controls -------------------------------------------------------------
 
+  /** After a mouse or finger press, give the keys back to the scene, so Space plays and pauses. */
+  function release(event: MouseEvent): void {
+    if (event.detail) canvas.focus({ preventScroll: true });
+  }
+
   for (const id of VIEWS) {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.camera = id;
     button.innerHTML = `<span class="long">${NAMES[id].long}</span><span class="short">${NAMES[id].short}</span>`;
-    button.addEventListener('click', () => look(id));
+    button.addEventListener('click', (event) => {
+      look(id);
+      release(event);
+    });
     cameras.append(button);
   }
   for (const { id, name, summary } of MISSIONS) {
@@ -576,13 +587,14 @@ function begin(): void {
     item.type = 'button';
     item.dataset.run = id;
     item.innerHTML = `<b>${name}</b><span>${summary}</span>`;
-    item.addEventListener('click', () => {
+    item.addEventListener('click', (event) => {
       menu.hidePopover();
       aim(false);
       open(ready(id));
       look(camera);
       play(!calm.matches);
       pick.focus({ preventScroll: true });
+      release(event);
     });
     get('#list').append(item);
   }
@@ -611,7 +623,7 @@ function begin(): void {
     refocus();
   });
   launcher.onchange = sketch;
-  launcher.onlaunch = () => fire({ ...launcher.launch });
+  launcher.onlaunch = () => aiming && fire({ ...launcher.launch });
   get('#cut').addEventListener('click', () => wrap(film.rolling));
   get('#scrap').addEventListener('click', () => wrap(false));
 
@@ -652,6 +664,7 @@ function begin(): void {
   addEventListener('hashchange', () => {
     wrap(false);
     aim(false);
+    playing = false;
     restore();
     play(!calm.matches && !over());
   });
