@@ -1,12 +1,13 @@
 <div align="center">
 
-<a href="https://celestia-website.onrender.com">
+<a href="https://priyanshusharan-cmd.github.io/celestia/">
   <img src="./assets/readme/hero.svg" alt="Celestia — Orbital Dynamics Laboratory" width="100%"/>
 </a>
 
 <br/>
 
-<a href="https://celestia-website.onrender.com"><img src="https://img.shields.io/badge/Launch_the_Lab-Live-72E6DE?style=for-the-badge&labelColor=0B1838&logo=render&logoColor=72E6DE" alt="Launch the lab"/></a>
+<a href="https://priyanshusharan-cmd.github.io/celestia/"><img src="https://img.shields.io/badge/Open_Celestia-Live-72E6DE?style=for-the-badge&labelColor=0B1838&logo=threedotjs&logoColor=72E6DE" alt="Open Celestia"/></a>
+<a href="https://github.com/priyanshusharan-cmd/celestia/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/priyanshusharan-cmd/celestia/pages.yml?branch=main&style=for-the-badge&labelColor=0B1838&color=72E6DE&logo=github&logoColor=72E6DE&label=Deploy" alt="Site deployment"/></a>
 <a href="https://github.com/priyanshusharan-cmd/celestia/releases/latest"><img src="https://img.shields.io/github/v/release/priyanshusharan-cmd/celestia?style=for-the-badge&labelColor=0B1838&color=F5B841&logo=github&logoColor=F5B841&label=Desktop%20App" alt="Latest release"/></a>
 <a href="https://github.com/priyanshusharan-cmd/celestia/actions/workflows/container-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/priyanshusharan-cmd/celestia/container-check.yml?branch=main&style=for-the-badge&labelColor=0B1838&color=4C8DFF&logo=docker&logoColor=4C8DFF&label=Container" alt="Container check"/></a>
 <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-EAF0FF?style=for-the-badge&labelColor=0B1838" alt="MIT License"/></a>
@@ -17,9 +18,12 @@
 <img src="https://img.shields.io/badge/NumPy-SciPy-EAF0FF?style=flat-square&labelColor=0B1838&logo=numpy&logoColor=4DABCF" alt="NumPy and SciPy"/>
 <img src="https://img.shields.io/badge/Plotly-2D_%2B_3D-EAF0FF?style=flat-square&labelColor=0B1838&logo=plotly&logoColor=EAF0FF" alt="Plotly"/>
 <img src="https://img.shields.io/badge/Manim-Cinematic-EAF0FF?style=flat-square&labelColor=0B1838" alt="Manim"/>
+<img src="https://img.shields.io/badge/three.js-Live_3D-EAF0FF?style=flat-square&labelColor=0B1838&logo=threedotjs&logoColor=EAF0FF" alt="three.js"/>
 
 <h3>
-  <a href="https://celestia-website.onrender.com">Live Lab</a>
+  <a href="https://priyanshusharan-cmd.github.io/celestia/">Open Celestia</a>
+  <span>&nbsp;·&nbsp;</span>
+  <a href="https://celestia-website.onrender.com">Full Lab</a>
   <span>&nbsp;·&nbsp;</span>
   <a href="#demo">Demo</a>
   <span>&nbsp;·&nbsp;</span>
@@ -28,8 +32,6 @@
   <a href="#physics">Physics</a>
   <span>&nbsp;·&nbsp;</span>
   <a href="#quick-start">Quick Start</a>
-  <span>&nbsp;·&nbsp;</span>
-  <a href="https://priyanshusharan-cmd.github.io/celestia/">3D App</a>
   <span>&nbsp;·&nbsp;</span>
   <a href="docs/USER_MANUAL.md">User Manual</a>
   <span>&nbsp;·&nbsp;</span>
@@ -387,7 +389,9 @@ Real mission planning needs higher-fidelity ephemerides and perturbation models.
 - [x] REBOUND / IAS15 integration with rotating-frame transform
 - [x] 2D, 3D and cinematic visualisation with MP4 export
 - [x] Hosted web app and Windows / macOS desktop builds
-- [ ] Zero-velocity surfaces and automated stability maps
+- [x] Live 3D app with pull-to-launch, film export and shareable links
+- [x] Zero-velocity map of where a probe can and cannot go
+- [ ] Automated stability maps
 - [ ] Halo and Lissajous orbit families
 - [ ] Elliptic restricted problem and 3D spatial trajectories
 - [ ] Solar radiation pressure and drag models
