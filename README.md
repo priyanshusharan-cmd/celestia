@@ -29,6 +29,10 @@
   <span>&nbsp;·&nbsp;</span>
   <a href="#quick-start">Quick Start</a>
   <span>&nbsp;·&nbsp;</span>
+  <a href="https://priyanshusharan-cmd.github.io/celestia/">3D App</a>
+  <span>&nbsp;·&nbsp;</span>
+  <a href="docs/USER_MANUAL.md">User Manual</a>
+  <span>&nbsp;·&nbsp;</span>
   <a href="https://github.com/priyanshusharan-cmd/celestia/releases/latest">Download</a>
 </h3>
 
@@ -267,11 +271,13 @@ x_r = x\cos\theta + y\sin\theta, \qquad y_r = -x\sin\theta + y\cos\theta
 <td width="33%" valign="top">
 
 ### 🌐 In the browser
-No install. Open the hosted lab:
+No install.
 
-**[celestia-website.onrender.com](https://celestia-website.onrender.com)**
+**The 3D app:** [priyanshusharan-cmd.github.io/celestia](https://priyanshusharan-cmd.github.io/celestia/)
 
-<sub>Free hosting: the first load can take ~30 s to wake up.</sub>
+**The full lab:** [celestia-website.onrender.com](https://celestia-website.onrender.com)
+
+<sub>The lab is on free hosting: the first load can take ~30 s to wake up.</sub>
 
 </td>
 <td width="33%" valign="top">
@@ -309,7 +315,7 @@ streamlit run app.py
 
 **The 3D version** (Node 22.12 or newer)
 
-A new front end lives in [`web/`](./web). It runs the orbits in the browser, so it needs no Python server.
+A new front end lives in [`web/`](./web). It runs the orbits in the browser, so it needs no Python server. [Open it here](https://priyanshusharan-cmd.github.io/celestia/).
 
 ```bash
 cd web
@@ -359,6 +365,14 @@ Celestia is a **scientific simulation and teaching laboratory**, not a flight-ce
 `circular primary orbits` · `point masses` · `massless satellite` · `no relativity` · `no drag` · `no solar radiation pressure` · `no ephemerides`
 
 Real mission planning needs higher-fidelity ephemerides and perturbation models.
+
+## 📚 Documentation
+
+| | |
+|---|---|
+| [**User manual**](docs/USER_MANUAL.md) | Every control, ten experiments and what the numbers mean |
+| [**Privacy policy**](docs/PRIVACY_POLICY.md) | What is stored, where it goes and how to delete it |
+| [**Terms and conditions**](docs/TERMS_AND_CONDITIONS.md) | The rules, in plain words |
 
 ## 🧠 Design philosophy
 
