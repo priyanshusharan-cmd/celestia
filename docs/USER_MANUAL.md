@@ -6,7 +6,7 @@
 
 How to run every experiment, read every number and fix what goes wrong.
 
-[Back to the README](../README.md) · [Live lab](https://celestia-website.onrender.com) · [3D app](https://priyanshusharan-cmd.github.io/celestia/) · [Privacy](PRIVACY_POLICY.md) · [Terms](TERMS_AND_CONDITIONS.md)
+[Open the 3D app](https://priyanshusharan-cmd.github.io/celestia/) · [Open the lab](https://celestia-website.onrender.com) · [README](../README.md) · [Privacy](PRIVACY_POLICY.md) · [Terms](TERMS_AND_CONDITIONS.md)
 
 </div>
 
@@ -67,6 +67,9 @@ L4 and L5 hold only while the smaller body has less than about 3.85% of the tota
 (`μ < 0.0385`). Earth and Moon are at 1.2%, so theirs hold. Pluto and Charon wouldn't.
 
 Celestia lets you push a satellite off one of these points and watch.
+
+**In a hurry?** [Open the 3D app](https://priyanshusharan-cmd.github.io/celestia/) and go to [section 11](#11-the-3d-app). For other planets and exact
+numbers, use the lab, from [section 4](#4-your-first-experiment) on.
 
 ## 3. Open or install Celestia
 
@@ -223,59 +226,131 @@ once more, or use Docker on your own computer.
 
 ## 11. The 3D app
 
-Open it and a probe is already flying behind the Moon.
+Open it and a probe is already flying behind the Moon. You can touch anything: nothing can break, and
+reloading the page starts again.
+
+<img src="../assets/readme/app-relay.webp" alt="The 3D app: the scene on the left, cameras and explanation on the right, timeline at the bottom" width="100%"/>
+
+| Where | What |
+|---|---|
+| Top left | The flight you are watching. Press it to choose another. |
+| Top right | **Copy link**, **Save film** and **Launch a probe** |
+| Right | Four cameras, and a sentence that explains what you see |
+| Bottom | Play, the timeline, the speed and, for the relay, **Corrections** |
+
+On a phone, **Copy link** and **Save film** are inside the menu at the top.
 
 ### The four flights
 
-Press the flight's name at the top to switch.
+**Relay behind the Moon.** The white loop near L2 always sees the Moon's far side, which never faces Earth.
+Such a loop is unstable. The blue probe starts only 10 km off it. By day 18 it is about 20,000 km away, and
+by day 43 more than a million. Turn **Corrections** on and it stays on the loop.
 
-| Flight | What happens | What it teaches |
+**Star around Earth.** A 170 m/s push from L1. Seen from above, every point of the star touches the edge of
+the ground this probe can't enter.
+
+**Wandering around L4.** A 50 m/s push. The probe roams far, but the turning of the whole system keeps
+bending it back.
+
+**Out past the Moon.** 180 m/s from L1. It swings past the Moon, fits through the gap at L2 and is more than
+a million kilometres from Earth by day 38.
+
+### The four cameras
+
+| Camera | You are | Good for |
 |---|---|---|
-| **Relay behind the Moon** | A loop near L2 that always sees the far side | Such a loop is unstable. Turn **Corrections** on and off to see. |
-| **Star around Earth** | Pushed off L1 at 170 m/s | The path touches the wall of where it may go, and never crosses |
-| **Wandering around L4** | Pushed off L4 at 50 m/s | A gentle push, and it stays for months |
-| **Out past the Moon** | Through the gap at L2 | One push, and it leaves |
+| **Behind the Moon**, or **Whole system** | Beyond the Moon, looking home. It pulls back if the probe leaves. | The first look |
+| **From the probe** | Riding a little behind it | A sense of motion |
+| **From above** | Straight overhead, with the energy map | Understanding why |
+| **Fixed to the stars** | Standing still while everything turns | Seeing the true path in space |
 
-### Controls
+Drag to look around, and scroll or pinch to zoom. Double-click to reset.
 
-| Control | Does |
-|---|---|
-| Camera buttons | *Behind the Moon*, *From the probe*, *From above*, *Fixed to the stars* |
-| Play and pause | Runs time |
-| Timeline | Drag to any day. The curve shows a distance over the flight. |
-| Speed | Half a day to seven days per second |
-| **Corrections** | Keeps the probe on its planned loop |
+<img src="../assets/readme/frames.svg" alt="One flight drawn three ways" width="100%"/>
 
-In *From above*, colour shows high and low ground. Regions the probe can't enter with the energy it has
-are closed off.
+The star and the ellipse are the same flight. The first three cameras turn with the Moon, which goes round
+once in 27.3 days. The last one doesn't.
+
+### Reading the map
+
+<img src="../assets/readme/wall.svg" alt="The energy map with a star-shaped path" width="100%"/>
+
+Think of the colours as ground. **Blue is high**, and the highest spots are L4 and L5. **Copper is low**: the
+wells around the Earth and Moon.
+
+A probe with little energy can't climb far. The part it can never reach is **hatched**, with a white edge.
+The gaps beside the Moon are L1 and L2. They open one after the other as energy grows, then the far side at
+L3, and at last nothing is closed.
+
+A white edge is a real limit. An open gap is only a chance: a probe may still never find it.
+
+### The timeline
+
+The curve shows how far the probe is from Earth or, for the relay, from its plan. The relay's curve uses a
+log scale, so each step up is ten times farther. Drag anywhere on it to go to that day.
 
 The Earth and Moon are drawn 8 times larger than they are, and Earth's spin is slowed. Distances and paths
 are to scale.
 
 ## 12. Launching your own probe
 
+<img src="../assets/readme/launch.svg" alt="Pulling back from L3 while the closed region shrinks" width="100%"/>
+
 1. Press **Launch a probe**.
 2. Choose where to start: L1 to L5.
-3. Pull the handle on the map backwards and let go, like a slingshot. Or set **Push** (0 to 400 m/s) and
-   **Direction** (0° points away from Earth, toward the Moon).
-4. Read the forecast line, then press **Launch**.
+3. Pull the handle on the map and let go, like a slingshot. The probe goes the opposite way to your pull.
+4. Or set **Push** (0 to 400 m/s) and **Direction** with the sliders, read the forecast, then press **Launch**.
 
-Pushes to start with:
+**Direction** counts anticlockwise from 0°, which points from Earth toward the Moon. So 180° points back at
+Earth. A push under 3 m/s doesn't launch.
 
-| From | Push | Expect |
-|---|---|---|
-| L4 or L5 | 20 to 60 m/s | A long, slow wander that stays |
-| L1 | 5 m/s | A slow departure that speeds up |
-| L1 | 170 m/s | Loops around the Earth |
-| L2 | 10 m/s, 0° | Leaves the system |
+`Esc` while pulling calls the launch off.
+
+### What the forecast can say
+
+| Forecast | Means |
+|---|---|
+| Still flying after 120 days | It neither hit anything nor got far away |
+| Hits the Moon on day … | The flight ends there |
+| Passes a million kilometres from Earth by day … | It has left the neighbourhood, though it may come back one day |
+
+### Pushes worth trying
+
+These results are computed, so you should see the same.
+
+| From | Push | Direction | What happens |
+|---|---|---|---|
+| L4 | 20 m/s | 60° | Stays within 35,000 km for 120 days |
+| L4 | 60 m/s | 0° | Wanders more than 600,000 km away, but keeps flying |
+| L1 | 170 m/s | 240° | The star |
+| L1 | 5 m/s | 180° | A tiny push, and it still falls toward Earth within days |
+| L1 | 300 m/s | 90° | Hits the Moon on day 3 |
+| L2 | 10 m/s | 0° | Passes a million kilometres by day 29 |
+| L3 | 170 m/s | 62° | Enough energy that nothing on the map is closed |
+
+Change one of them by a single degree and look again. Near L1 and L2 the smallest change can end somewhere
+else entirely.
+
+<img src="../assets/readme/points.svg" alt="The same push from all five points" width="100%"/>
 
 ## 13. Links, films and keyboard
 
-**Copy link** puts the flight, camera, day and your launch settings in the address. Whoever opens it sees
-the same thing. The link contains only those settings.
+**Copy link** puts the flight, camera, day and your launch settings in the address. Whoever opens it sees the
+same thing. The link contains only those settings.
 
-**Save film** records the scene without its controls and downloads a video. **Finish now** ends early,
-**Discard** throws it away. The file is MP4 or WebM, whichever your browser can record.
+You can also write one by hand:
+
+| Part | Values | Example |
+|---|---|---|
+| `run` | `relay`, `star`, `wander`, `leave`, `own` | `#run=star` |
+| `view` | `behind`, `probe`, `above`, `stars` | `&view=above` |
+| `day` | Any day of the flight | `&day=40` |
+| `held` | `1` turns Corrections on | `&held=1` |
+| `from`, `push`, `toward` | With `run=own` | `&from=L4&push=20&toward=60` |
+
+**Save film** plays the flight from the start, records it without the controls, and downloads a video of
+about 20 seconds. It uses the camera you are in. **Finish now** ends early, **Discard** throws it away. The
+file is MP4 or WebM, whichever your browser can record.
 
 | Key | Does |
 |---|---|
@@ -283,9 +358,16 @@ the same thing. The link contains only those settings.
 | `+` and `-` | Zoom |
 | `Space` | Play or pause |
 | `1` to `4` | Switch camera |
+| `Esc` | Leave launch mode, or stop a film without saving |
 | Double-click | Reset the view |
 
 If your device asks for reduced motion, the app opens on a still moment instead of playing.
+
+### On a phone
+
+<img src="../assets/readme/app-phone.webp" alt="Celestia on a phone" width="100%"/>
+
+One finger looks around, two fingers zoom. Everything works upright and sideways.
 
 ## 14. Ten experiments to try
 
@@ -350,7 +432,7 @@ IAS15 is accurate close to the limits of a computer's arithmetic, so the *calcul
 
 - the oval shape of real orbits,
 - the pull of the Sun and other planets,
-- the third dimension (everything stays in one plane),
+- the third dimension, in the lab and in your own launches. Only the 3D app's relay flight leaves the plane,
 - light pressure, drag, relativity and the uneven shape of the bodies.
 
 Use Celestia to learn and explore. Don't plan a real mission with it.
