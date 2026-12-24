@@ -79,7 +79,7 @@ Open either link above. There is no account.
 
 ### Desktop build
 
-Download from [Releases](https://github.com/priyanshusharan-cmd/celestia/releases/latest).
+Download it for [Windows](https://github.com/priyanshusharan-cmd/celestia/releases/latest/download/Celestia-Windows.exe) or [macOS](https://github.com/priyanshusharan-cmd/celestia/releases/latest/download/Celestia-macOS).
 
 | System | File | First start |
 |---|---|---|

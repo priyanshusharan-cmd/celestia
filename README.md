@@ -39,7 +39,7 @@ https://github.com/user-attachments/assets/3c619281-a3fa-4e60-9b7a-bd793c5ed75b
 
 <a href="https://priyanshusharan-cmd.github.io/celestia/celestia-demo.mp4"><img src="https://img.shields.io/badge/Watch_the_full_version-000000?style=for-the-badge&logo=airplayvideo&logoColor=8FC0F5" alt="Watch the full version"/></a>
 
-<sub>The same film in full quality: 1080p at 60 frames per second, 108 MB. You can also <a href="https://github.com/priyanshusharan-cmd/celestia/releases/tag/demo-film">download it</a>.</sub>
+<sub>The same film in full quality: 1080p at 60 frames per second. <a href="https://github.com/priyanshusharan-cmd/celestia/releases/download/v1.1.0/celestia-demo.mp4">Download it</a> (108 MB).</sub>
 
 </div>
 
@@ -269,7 +269,7 @@ docker build -t celestia .
 docker run -p 8501:8501 celestia
 ```
 
-Or download the lab for [Windows or macOS](https://github.com/priyanshusharan-cmd/celestia/releases/latest). On a Mac, right-click it and choose **Open** the first time.
+Or download the lab for [Windows](https://github.com/priyanshusharan-cmd/celestia/releases/latest/download/Celestia-Windows.exe) or [macOS](https://github.com/priyanshusharan-cmd/celestia/releases/latest/download/Celestia-macOS). On a Mac, right-click it and choose **Open** the first time.
 
 **Tests**
 
