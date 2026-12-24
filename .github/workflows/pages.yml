@@ -34,6 +34,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # The film is too large for the repository, so it is kept on a release.
+      - name: Add the full-quality film
+        run: gh release download demo-film --pattern celestia-demo.mp4 --dir dist --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

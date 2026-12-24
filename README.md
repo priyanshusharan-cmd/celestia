@@ -1,9 +1,3 @@
-
-
-https://github.com/user-attachments/assets/3c619281-a3fa-4e60-9b7a-bd793c5ed75b
-
-
-
 <div align="center">
 
 <a href="https://priyanshusharan-cmd.github.io/celestia/">
@@ -21,7 +15,7 @@ https://github.com/user-attachments/assets/3c619281-a3fa-4e60-9b7a-bd793c5ed75b
 <a href="https://github.com/priyanshusharan-cmd/celestia/releases/latest"><img src="https://img.shields.io/github/v/release/priyanshusharan-cmd/celestia?style=flat-square&labelColor=000000&color=C0C0BC&label=lab" alt="Latest lab release"/></a>
 <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-C0C0BC?style=flat-square&labelColor=000000" alt="MIT license"/></a>
 
-**[Open the app](https://priyanshusharan-cmd.github.io/celestia/)** &nbsp;&nbsp; [What you can do](#what-you-can-do) &nbsp;&nbsp; [Two apps](#two-apps) &nbsp;&nbsp; [The physics](#the-physics) &nbsp;&nbsp; [Run it yourself](#run-it-yourself) &nbsp;&nbsp; [Manual](docs/USER_MANUAL.md)
+**[Open the app](https://priyanshusharan-cmd.github.io/celestia/)** &nbsp;&nbsp; [The film](#see-it-in-five-minutes) &nbsp;&nbsp; [What you can do](#what-you-can-do) &nbsp;&nbsp; [Two apps](#two-apps) &nbsp;&nbsp; [The physics](#the-physics) &nbsp;&nbsp; [Run it yourself](#run-it-yourself) &nbsp;&nbsp; [Manual](docs/USER_MANUAL.md)
 
 </div>
 
@@ -32,6 +26,22 @@ Two worlds pull on a probe. In five places the pulls and the turning balance, an
 Most demos stop at where the points are. **Celestia asks what happens when you disturb a probe at one of them.** Give it a push and watch it stay for months, fall toward the Earth, hit the Moon or slip out past it. Nothing is scripted: every path is computed from the equations as you fly it.
 
 There is nothing to install and no account. It runs in your browser, on a phone too.
+
+<img src="./assets/readme/divider.svg" width="100%" alt=""/>
+
+## See it in five minutes
+
+A narrated tour of everything here, from a probe ten kilometres off course to launching your own. GitHub starts videos muted, so turn the sound on.
+
+https://github.com/user-attachments/assets/3c619281-a3fa-4e60-9b7a-bd793c5ed75b
+
+<div align="center">
+
+<a href="https://priyanshusharan-cmd.github.io/celestia/celestia-demo.mp4"><img src="https://img.shields.io/badge/Watch_the_full_version-000000?style=for-the-badge&logo=airplayvideo&logoColor=8FC0F5" alt="Watch the full version"/></a>
+
+<sub>The same film in full quality: 1080p at 60 frames per second, 108 MB. You can also <a href="https://github.com/priyanshusharan-cmd/celestia/releases/tag/demo-film">download it</a>.</sub>
+
+</div>
 
 <img src="./assets/readme/divider.svg" width="100%" alt=""/>
 
